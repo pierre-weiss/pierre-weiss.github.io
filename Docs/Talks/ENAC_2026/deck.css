@@ -1,0 +1,211 @@
+/* Beamer/metropolis look-alike for the ENAC deck.
+   Logical slide = 1280 x 960 px = beamer page 128 x 96 mm, so 1 mm = 10 px and 1 pt = 3.5278 px.
+   The whole slide is scaled to the window by deck.js (transform), like a PDF viewer would. */
+
+:root {
+  --bg: #FAFAFA;          /* metropolis background */
+  --teal: #23373B;        /* metropolis mDarkTeal: frame title bar and normal text */
+  --orange: #EB811B;      /* metropolis progress bar */
+  --progress-bg: #D6C6B7;
+  --red: rgb(178.5, 12.75, 51);    /* \red   = rgb(0.7,0.05,0.2) */
+  --blue: rgb(25.5, 25.5, 153);    /* \blue  = rgb(0.1,0.1,0.6)  */
+  --green: rgb(25.5, 127.5, 25.5); /* \green = rgb(0.1,0.5,0.1)  */
+  --pink: rgb(229.5, 127.5, 127.5);
+  --fs: 31.75px;          /* 9 pt  : \normalsize */
+  --fs-small: 28.22px;    /* 8 pt  : \small */
+  --fs-foot: 24.69px;     /* 7 pt  : \footnotesize */
+  --lh: 1.222;            /* 11 pt baselineskip at 9 pt */
+}
+
+html, body {
+  margin: 0; padding: 0; height: 100%; overflow: hidden;
+  background: #000;
+}
+
+#deck {
+  position: absolute; left: 50%; top: 50%;
+  width: 1280px; height: 960px;
+  transform-origin: 0 0;
+}
+
+.slide {
+  position: absolute; left: 0; top: 0;
+  width: 1280px; height: 960px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--teal);
+  font-family: "LM Sans", "Latin Modern Sans", "CMU Sans Serif", sans-serif;
+  font-size: var(--fs);
+  line-height: var(--lh);
+  display: none;
+  -webkit-font-smoothing: antialiased;
+}
+.slide.current { display: block; }
+/* While MathJax typesets, every slide and every overlay is laid out (hidden) so that it can be measured. */
+body.typesetting .slide { display: block; visibility: hidden; }
+body.typesetting .only-off { display: revert !important; }
+
+.slide.white { background: #fff; }
+.slide.black { background: #000; }
+
+/* ---- frame title (metropolis) ---- */
+.ft {
+  position: absolute; left: 0; top: 0; right: 0;
+  height: 86px; margin: 0;
+  background: var(--teal); color: var(--bg);
+  font-size: 35.3px; font-weight: bold; line-height: 1;
+  padding: 28px 0 0 34px; box-sizing: border-box;
+  white-space: nowrap;
+}
+
+/* ---- frame content area: vertically centred like beamer's default [c] frames ---- */
+.fc {
+  position: absolute; left: 100px; right: 100px;
+  top: 14px; bottom: 77px;
+  display: flex; flex-direction: column; justify-content: flex-start;
+}
+/* centred when it fits, top-aligned when it overflows (like beamer) */
+.fc::before, .fc::after { content: ""; flex: 1 1 0; }
+.fc > * { flex-shrink: 0; }
+/* \tikzoverlay: anchored at the start of the frame content, so it moves with the vertical centring */
+.anchor { position: relative; height: 0; z-index: 5; }
+.fc > ul:first-child, .anchor + ul { margin-top: 0; }
+.ft ~ .fc { top: 100px; }
+.ft ~ .fc .fig { margin-bottom: 28px; }
+.slide.has-fn .fc { bottom: var(--fnh, 190px); }
+
+/* ---- frame number (bottom right) ---- */
+.fnum {
+  position: absolute; right: 25px; bottom: 26px;
+  font-size: 22px; line-height: 1;
+}
+
+/* ---- overlays: \pause / \onslide keep the space, \only removes it ---- */
+.step-off { visibility: hidden; }
+.only-off { display: none !important; }
+
+/* ---- colours (Preamble.tex) ---- */
+.r { color: var(--red); }
+.b { color: var(--blue); }
+.g { color: var(--green); }
+.k { color: var(--pink); }
+
+p { margin: 0 0 14px 0; }
+.center { text-align: center; }
+.it { font-style: italic; }
+.bf { font-weight: bold; }
+em.ul { font-style: normal; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } /* \emph with ulem */
+sup.fm { font-size: 65%; line-height: 0; vertical-align: 0.6em; }
+
+/* ---- blocks (metropolis: no background, bold title) ---- */
+.block { margin: 10px 0 12px 0; }
+.bt { font-weight: bold; margin-bottom: 15px; }
+.bb { }
+.thm .bb { font-style: italic; }
+.thm .MathJax_SVG text { font-style: italic; }   /* \mbox{with} inside a theorem is italic in beamer */
+.tight { word-spacing: -2px; }
+.compact li { margin-bottom: 5px; }                 /* frame that is full in the PDF too */                    /* TeX shrinks interword glue to keep a line */
+
+/* ---- lists ---- */
+ul { margin: 28px 0 8px 0; padding: 0 0 0 51px; list-style: none; }
+ul > li { margin: 0 0 9px 0; }
+ul > li::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--teal); margin-left: -33px; margin-right: 23px; vertical-align: 0.17em;
+}
+ul ul { font-size: var(--fs-small); padding-left: 44px; margin: 2px 0 0 0; }
+ul ul > li { margin-bottom: 2px; }
+ul ul > li::before { width: 7px; height: 7px; margin-left: -27px; margin-right: 20px; vertical-align: 0.2em; }
+
+/* description list used for "Physics-agnostic / Physics-aware" */
+.desc { margin: 8px 0; }
+.desc .lab { font-weight: bold; margin-right: 0.7em; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--teal); vertical-align: 0.2em; margin-right: 6px; }
+
+/* ---- figures / captions ---- */
+.fig { text-align: center; line-height: 0; margin: 4px 0 40px 0; }
+.fig img, .fig video { vertical-align: top; }
+.cap { color: var(--blue); text-align: center; line-height: 1.2; margin-top: 10px; font-size: 29px; }
+img.px { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* ---- \tikzoverlay nodes: white, rounded, thin black border ---- */
+.ovl {
+  position: absolute; z-index: 5;
+  background: #fff; border: 1.41px solid #000; border-radius: 14px;
+  padding: 10.6px; line-height: 0;
+}
+.ovl img { display: block; }
+
+/* ---- footnotes ---- */
+.fns {
+  position: absolute; left: 100px; right: 100px; bottom: 74px;
+  font-size: var(--fs-foot); line-height: 30px;
+}
+.fns::before {
+  content: ""; display: block; width: 432px; border-top: 1.41px solid var(--teal); margin-bottom: 3px;
+}
+.fns div { padding-left: 0; }
+
+/* ---- tcolorbox (MAP vs MMSE) ---- */
+.tcb { background: #EDEDFF; border-radius: 30px; padding: 14px 20px 16px 20px; }
+
+/* ---- display math spacing ---- */
+.dm { margin: 12px 0; text-align: center; }
+.MathJax_SVG_Display { margin: 24px 0 !important; }
+.bb > .MathJax_SVG_Display:first-child { margin-top: 39px !important; }
+script + ul { margin-top: 43px; }
+
+/* ---- title page ---- */
+.tp-title { position: absolute; left: 100px; top: 331px; font-size: 38.6px; font-weight: bold; line-height: 1.2; }
+.tp-rule  { position: absolute; left: 100px; top: 455.6px; width: 1080px; border-top: 1.41px solid var(--orange); }
+.tp-auth  { position: absolute; left: 100px; top: 524px; font-size: var(--fs-small); line-height: 44px; }
+
+/* ---- section pages ---- */
+.sec-wrap {
+  position: absolute; left: 283px; width: 714px; top: 0; bottom: 40px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.sec-title { font-size: 38.6px; font-weight: bold; line-height: 1.38; padding-bottom: 14px; }
+.sec-bar { height: 1.41px; background: var(--progress-bg); position: relative; }
+.sec-bar > div { position: absolute; left: 0; top: 0; bottom: 0; background: var(--orange); }
+
+/* ---- videos ---- */
+video { display: block; background: transparent; cursor: pointer; }
+.fullvideo { position: absolute; left: 0; top: 120px; width: 1280px; height: 720px; }
+
+/* ---- small helpers ---- */
+.row { display: flex; align-items: center; justify-content: space-between; }
+.rot { writing-mode: vertical-rl; transform: rotate(180deg); font-size: var(--fs-small); line-height: 1; display: inline-block; }
+
+/* page counter shown while typing a page number */
+#goto {
+  position: fixed; right: 12px; bottom: 12px; z-index: 50;
+  font: 16px sans-serif; color: #fff; background: rgba(0,0,0,.6);
+  padding: 4px 8px; border-radius: 4px; display: none;
+}
+
+/* ---- per-slide helpers ---- */
+.dleft .MathJax_SVG_Display { text-align: left !important; }
+.grid img { height: 250px; margin-bottom: 3.5px; }
+.inp { line-height: 0; white-space: nowrap; }
+.inp img { width: 97.2px; vertical-align: bottom; }
+.rot { position: relative; display: inline-block; width: 30px; height: 97px; vertical-align: bottom; writing-mode: horizontal-tb; transform: none; }
+.rot > span { position: absolute; left: 100%; bottom: 0; transform-origin: 0 100%; transform: rotate(-90deg); white-space: nowrap; font-size: var(--fs-small); line-height: 1.1; }
+.scal { display: flex; align-items: baseline; justify-content: center; margin: 22px 0 16px 0; white-space: nowrap; }
+.scal > span { margin: 0 4px; }
+.big1 { font-size: 130px; line-height: 1; }
+.zern { display: flex; align-items: flex-start; justify-content: flex-start; line-height: 0; }
+.subf { display: flex; justify-content: center; align-items: flex-end; margin-top: 24px; }
+.subf figure { margin: 0 10px; text-align: center; }
+.subf img { display: block; margin: 0 auto; }
+.subf figcaption { font-size: var(--fs-small); line-height: 1.3; margin-top: 8px; }
+body.black #deck { visibility: hidden; }
+
+/* absolutely placed content (frames that overflow in beamer: positions measured on the PDF render) */
+.ab { position: absolute; white-space: nowrap; }
+.vl { position: absolute; white-space: nowrap; transform-origin: 0 0; transform: rotate(-90deg); font-size: var(--fs-small); line-height: 1; }
+.irow { position: absolute; display: flex; line-height: 0; }
+.irow img { width: 97.2px; height: 97.2px; }
+.irow.w140 img { width: 140.4px; height: 140.4px; }
+.hdr { display: flex; }
+.hdr > span { width: 140.4px; text-align: center; }

@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An Analytical Theory for Inverse Problem CNN Solvers</title>
+<!-- HTML twin of ../ENAC_2026.tex (beamer/metropolis). Works offline: open this file in a browser.
+     Keys: arrows / space / PageUp-PageDown (clicker) to move, f = full screen, digits + Enter = go to PDF page,
+     b = black screen. The URL hash is the PDF page number (index.html#17 = page 17 of the PDF). -->
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="deck.css">
+<script src="deck.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js"></script>
+</head>
+<body class="typesetting">
+<div id="goto"></div>
+<div id="deck">
+
+<!-- ======================================================================= title -->
+<section class="slide plain">
+  <div class="tp-title">An Analytical Theory for Inverse Problem CNN Solvers</div>
+  <div class="tp-rule"></div>
+  <div class="tp-auth">Pierre Weiss, CNRS, Université de Toulouse<br>Joint work with Minh Hai Nguyen, Quoc Bao Do &amp; Edouard Pauwels</div>
+</section>
+
+<!-- ======================================================================= CBI zoom (cbi_zoom.py; shot list: assets/video/cbi_zoom_plans.txt) -->
+<section class="slide plain black">
+  <video class="fullvideo" src="assets/video/cbi_zoom_draft4.mp4" poster="assets/img/cbi_zoom_poster.png" muted playsinline preload="auto"></video>
+</section>
+
+<!-- ======================================================================= positioning -->
+<section class="slide"><h2 class="ft">The MAMBO team at CBI</h2>
+  <div class="fc">
+    <div class="row" style="align-items:flex-start">
+      <div class="center" style="width:507px; line-height:0">
+        <div style="font-size:38.6px; line-height:1.2; margin-bottom:20px">Imaging</div>
+        <img src="assets/img/positioning/spim_bench.jpg" style="height:300px; display:block; margin:0 auto 20px auto" alt="">
+        <img src="assets/img/positioning/spheroid_spim.png" style="height:260px; display:block; margin:0 auto" alt="">
+      </div>
+      <div class="center" style="width:507px; line-height:0">
+        <div style="font-size:38.6px; line-height:1.2; margin-bottom:20px">Dynamics</div>
+        <img src="assets/img/positioning/frap_half_condensate.png" style="width:507px; display:block; margin:0 auto 20px auto" alt="">
+        <img src="assets/img/positioning/ant.png" style="height:260px; display:block; margin:0 auto" alt="">
+      </div>
+    </div>
+    <div style="flex:100 1 0"></div>
+    <div class="center r">Costly, difficult experiments $\Rightarrow$ strong need for analysis &amp; modeling</div>
+  </div>
+</section>
+
+<!-- ======================================================================= Introduction -->
+<section class="slide section"><div class="sec-wrap"><div class="sec-title">Introduction</div><div class="sec-bar"><div></div></div></div></section>
+
+<section class="slide">
+  <div class="fc">
+    <div class="fig"><img src="assets/img/iabm/masked1.png" style="height:700px" alt="">
+      <div class="cap">Can we recover the missing information?</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="fc">
+    <div class="fig"><img src="assets/img/iabm/maskedtv.png" style="height:500px" alt="">
+      <div class="cap">1990-2015: “handcrafted” approaches</div></div>
+    <div class="block"><div class="bt">Total variation minimization</div>
+      <div class="bb" style="display:flex; align-items:flex-start">
+        <div class="dleft" style="width:330px; flex:none">\[\hat x = \argmin_{x|_{\textrm{visible}} = y|_{\textrm{visible}}} \|\nabla x\|_1\]</div>
+        <div class="center" style="width:700px; flex:none; margin-left:50px">
+          <div class="r" data-on="2-" style="margin-top:6px">Limited practical interest!</div>
+          <div data-on="3-">\[p_{\xb}(x) \propto \exp(-\|\nabla x\|_1)\]<span class="r">far too crude!</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="fc">
+    <div class="fig"><img src="assets/img/iabm/test5.png" style="height:600px" alt="">
+      <div class="cap">AI and the MAP. \(\displaystyle\hat x = \argmax_{x\in \R^N} p(x|y)\)</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="fc">
+    <div class="fig grid"><img src="assets/img/iabm/test1.png" alt=""> <img src="assets/img/iabm/test2.png" alt=""> <img src="assets/img/iabm/test11.png" alt=""> <img src="assets/img/iabm/test4.png" alt=""> <img src="assets/img/iabm/test5.png" alt=""> <img src="assets/img/iabm/test6.png" alt=""> <img src="assets/img/iabm/test7.png" alt=""> <img src="assets/img/iabm/test8.png" alt=""> <img src="assets/img/iabm/test9.png" alt=""> <img src="assets/img/iabm/test10.png" alt=""> <img src="assets/img/iabm/test12.png" alt=""> <img src="assets/img/iabm/test13.png" alt="">
+      <div class="cap">AI and sampling the posterior \(p_{x|y}\)</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="fc">
+    <div class="fig"><img src="assets/img/iabm/test_mmse.png" style="height:600px" alt="">
+      <div class="cap">Today: AI and the MMSE. \(\displaystyle\hat x = \mathbb{E}(\xb|\yb = y)\)<br><span class="r">Best in average, state-of-the-art</span>.</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="fc">
+    <div class="block"><div class="bt">Inverse problems</div>
+      <div class="bb">
+        \[ y = A \bar x + e \]
+        <ul style="margin-top:86px">
+          <li>$\bar x\in \R^N$: signal to recover</li>
+          <li>$A: \R^N\to \R^M$: linear operator</li>
+          <li>$e\in \R^M$: noise drawn from $\Nc(0,\sigma^2 \Id)$</li>
+        </ul>
+      </div>
+    </div>
+    <div class="block" data-on="2-"><div class="bt">Lack of identifiability</div>
+      <div class="bb">
+        <p><span class="r">Information lost</span> in $\mathrm{ker}(A)$</p>
+        <p>Need for a <span class="r">prior probability distribution</span> $p_{\xb}:\R^N\to \R$</p>
+        <p>Supervised learning $\approx$ <span class="b">approximating $p_{\xb}$</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide"><h2 class="ft">MAP VS MMSE</h2>
+  <div class="fc">
+    <div class="row" style="align-items:flex-start">
+      <div style="width:486px">
+        <div class="dleft">\begin{align*}
+          \hat x_{\textrm{MAP}} &\eqdef \argmax_{x} p_{\xb|\yb}(x|y) \\
+          = &\argmin_{x\in \R^N} \frac{\|Ax-y\|^2}{2\sigma^2} - \log p_{\xb}(x)
+        \end{align*}</div>
+        <ul>
+          <li>Optimization</li>
+          <li>Nice looking</li>
+          <li><span class="r">Local minimizers</span>/<span class="r">Unstable</span></li>
+        </ul>
+      </div>
+      <div style="width:486px" data-on="2-">
+        <div class="dleft">\begin{align*}
+          \hat x_{\textrm{MMSE}} &\eqdef \argmin_{x} \E[\|x-\xb\|_2^2 | \yb=y] \\
+          &=\int x \cdot d_{p_{\xb|\yb=y}(x)}
+        \end{align*}</div>
+        <ul style="margin-top:22px">
+          <li>Integration</li>
+          <li>More stability</li>
+          <li>Blurry where dubious</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fig" data-on="3-" style="margin-top:-30px"><img src="assets/img/fig_final.svg" style="width:972px" alt=""></div>
+  </div>
+</section>
+
+<section class="slide"><h2 class="ft">MAP VS MMSE</h2>
+  <div class="fc">
+    <div class="row">
+      <div style="width:460px; flex:none">
+        \begin{equation*}
+          \hat x_{\textrm{MAP}} \eqdef \argmax_{x} p_{\xb|\yb}(x|y)
+        \end{equation*}
+        <ul>
+          <li>Intense use $\approx$ 100 years</li>
+          <li>e.g. Proximal methods (convex)</li>
+          <li>“Plug &amp; Play” methods</li>
+          <li>Sampling $p_{\xb|\yb}$ via Langevin dynamics / diffusion</li>
+          <li><span class="r">Heavy at training (learn $p_{\xb}$)</span></li>
+          <li><span class="r">Heavy at inference</span></li>
+        </ul>
+      </div>
+      <div style="width:583px; flex:none">
+        <div class="tcb" data-only="2-">
+          \begin{align*}
+            \hat x_{\textrm{MMSE}} &\eqdef \E[\xb| \yb=y] \\
+            &=\int x \cdot d_{p_{\xb|\yb=y}(x)}
+          \end{align*}
+          <ul>
+            <li>-2015: <span class="r">Gibbs = too heavy</span></li>
+            <li>2015-: <span class="g">Supervised learning</span>
+              <ul><li>AutoMAP</li><li>Unrolled</li><li>RAM...</li></ul></li>
+            <li><span class="r">Heavy training</span></li>
+            <li><span class="g">Fast at inference</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div style="height:100px"></div>
+    <div class="center" data-only="2-">My understanding: for <span class="b">non generative science MMSE currently better</span></div>
+  </div>
+</section>
+
+<section class="slide"><h2 class="ft">Folk’s beliefs</h2>
+  <div class="fc">
+    <div class="anchor">
+      <div class="ovl" style="left:597px; top:-72px"><img src="assets/img/black_box.png" style="height:140px" alt=""></div>
+      <div class="ovl" style="left:792px; top:117px"><img src="assets/img/AI_hallucinates.png" style="height:320px" alt=""></div>
+    </div>
+    <div class="block"><div class="bt">Cons</div>
+      <ul>
+        <li>Neural nets are black boxes</li>
+        <li>Neural nets hallucinate <sup class="fm">1</sup></li>
+      </ul>
+    </div>
+    <div class="block" data-on="2-"><div class="bt">Pros</div>
+      <ul>
+        <li><span class="r">Well trained</span> neural nets are empirically stable</li>
+        <li><span class="r">Well trained</span> neural nets are more stable than TV <sup class="fm">2</sup></li>
+        <li>Current <span class="r">state-of-the-art</span></li>
+        <li>FDA approval in 1 year compared to 10 years for $\ell^1$</li>
+      </ul>
+    </div>
+  </div>
+  <div class="fns">
+    <div><sup class="fm">1</sup><em class="ul">Gottschling et al.</em> <span class="b">The troublesome kernel: On hallucinations, no free lunches, and the accuracy-stability tradeoff in inverse problems</span>, SIAM Review 2025</div>
+    <div><sup class="fm">2</sup><em class="ul">Genzel et al.</em> <span class="b">Solving inverse problems with deep neural networks–robustness included?</span>, IEEE PAMI 2022</div>
+  </div>
+</section>
+
+<section class="slide compact"><h2 class="ft">Supervised learning for inverse problems</h2>
+  <div class="fc">
+    <div class="anchor">
+      <div class="ovl" data-on="2-" style="left:649px; top:54px"><img src="assets/img/unet.png" style="height:180px" alt=""></div>
+      <div class="ovl" data-on="2-" style="left:659px; top:374px"><img src="assets/img/noisy_clean.png" style="height:180px" alt=""></div>
+    </div>
+    <ul>
+      <li>$\eb \sim \mathcal{N}(0,\sigma^2 \mathrm{Id})$</li>
+      <li>$\yb = A\xb + \eb$: noisy image.</li>
+    </ul>
+    <div class="block" data-on="2-"><div class="bt">Prerequisities</div>
+      <ul style="margin-top:0">
+        <li>Neural network $N(y, A, \theta)$.</li>
+        <li>A database $\mathcal{D}=(x_1,\hdots, x_D)$</li>
+        <li><span class="r">Empirical measure</span>: $\displaystyle p_{\Dc} = \frac{1}{D}\sum_{x\in \mathcal{D}} \delta_{x}$</li>
+        <li>Synthesize $\yb = A\xb + \eb$, $\xb \sim p_{\Dc}$</li>
+      </ul>
+    </div>
+    <div class="block" data-on="3-"><div class="bt">Training $\equiv$ Stochastic gradient</div>
+      <ul>
+        <li>$\displaystyle \inf_{\theta} \E_{\xb, \yb}[\| N(\yb, A, \theta) - \xb\|_2^2]$</li>
+        <li>Note: infinite number of noise realizations</li>
+      </ul>
+    </div>
+    <div class="block" data-on="3-" style="margin-bottom:0"><div class="bt">Output</div>
+      <ul style="margin-bottom:0">
+        <li>$N(\cdot ,A, \theta^\star)$: a trained network</li>
+        <li>Can be used for any input $y$</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="fc">
+    <div class="block"><div class="bt">Minimum Mean Square Estimation (MMSE)</div>
+      <div class="bb">\begin{equation*}
+        \mmse \eqdef \argmin_{\phi:\R^M\to \R^N} \E_{\xb,\yb}( \|\phi(\yb) - \xb\|_2^2)
+      \end{equation*}</div>
+    </div>
+    <div class="block" data-on="2-"><div class="bt">Claim (informal)</div>
+      <div class="bb">
+        <p>If <span class="g">$D$ large enough</span>, <span class="b">$N(\cdot,A, \theta)$ expressive + generalizes</span>, <span class="r">good training</span>.</p>
+        <div class="center r">$N(y,A, \theta^\star) \approx \mmse(y)$</div>
+      </div>
+    </div>
+    <div class="block" data-on="3-"><div class="bt">Proof.</div>
+      <div class="bb proof">\begin{align*}
+        N(\cdot,A,  \theta^\star)
+        &\approx \argmin_{\phi = N(\cdot,A, \theta)}\E\left[\frac{1}{D}\sum_{d=1}^D \|\phi(\yb_d) - x_d\|_2^2\right] \tag*{$\red{\text{Good optimization}}$}  \\
+        &\approx \argmin_{\phi \ \textrm{measurable}}\E\left[\frac{1}{D}\sum_{d=1}^D \|\phi(\yb_d) - x_d\|_2^2\right] \tag*{$\green{\text{Expressivity}}$} \\
+        & \approx \argmin_{\phi \ \textrm{measurable}} \E_{\xb,\yb}( \|\phi(\yb) - \xb\|_2^2) \tag*{$\blue{p_{\Dc}\rightharpoonup p_{\xb} \text{ + Generalization}}$} \\
+        & \eqdef \mmse !
+      \end{align*}
+        <div class="center b" data-on="4-"><span class="r">Not observed in practice!</span> What happens with less expressivity and $D$ finite?</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================= Preliminaries -->
+<section class="slide section"><div class="sec-wrap"><div class="sec-title">Preliminaries</div><div class="sec-bar"><div></div></div></div></section>
+
+<section class="slide"><h2 class="ft">Our neural networks</h2>
+  <div class="fc">
+    <div class="block">
+      <div class="bb">
+        \[
+        \Phi_\theta:\R^N\to \R^N \quad \mbox{with} \quad \Phi_\theta(x) = \rho \circ A_K \hdots \rho \circ A_2 \circ \rho \circ A_1 \circ x
+        \]
+        <ul>
+          <li>$\rho$: component-wise activation function (ReLU, sigmoid, ...)</li>
+          <li>$A_k$: affine operators.</li>
+          <li>$\theta$: network weights ($A_1,\hdots, A_K$)</li>
+          <li>$K$: number of layers</li>
+        </ul>
+      </div>
+    </div>
+    <div class="block" data-on="2-"><div class="bt">Covers various architectures</div>
+      <ul>
+        <li>$A_k$ affine: Multi-Layer Perceptron (MLP)</li>
+        <li>$A_k$ convolution: Convolutional Neural Network (CNN)</li>
+        <li>$A_k$ local convolution: local CNN (most common)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide"><h2 class="ft">Adaptation to inverse problems (solid baseline)</h2>
+  <div class="fc">
+    <div class="block">
+      <div class="bb">
+        <p>$A:\R^N\to\R^M$, so take an “inverse” $B:\R^M\to \R^N$</p>
+        <div class="desc"><span class="lab"><span class="dot"></span><span class="b">Physics-agnostic</span><sup class="fm">3</sup></span> $M=N$, $B=\Id$
+          \[\hat x(y) = \Phi_\theta(y)\]</div>
+        <div class="desc" data-on="2-"><span class="lab"><span class="dot"></span><span class="b">Physics-aware</span><sup class="fm">4</sup></span> $B=A^T$, $B=A^+$, Tikhonov-regularized inverse..
+          \[\hat x(y) = \Phi_\theta(By)\]</div>
+      </div>
+    </div>
+    <div class="block" data-on="3-"><div class="bt">Objectives</div>
+      <ul>
+        <li>Try to open the <span class="r">black-box</span>...</li>
+        <li>What is the <span class="r">effect of the dataset, architecture, pre-inverse $B$</span>?</li>
+        <li><span class="r">Reconstruction guarantees, stability, robustness</span> ?</li>
+      </ul>
+    </div>
+  </div>
+  <div class="fns">
+    <div><sup class="fm">3</sup><em class="ul">Zhu et al.</em> <span class="b">Image reconstruction by domain-transform manifold learning</span>, Nature 2018</div>
+    <div><sup class="fm">4</sup><em class="ul">Mc Cann et al.</em> <span class="b">Deep CNN for inverse problems in imaging</span>, IEEE IP 2017</div>
+  </div>
+</section>
+
+<section class="slide"><h2 class="ft">Degenerate Gaussian distributions</h2>
+  <div class="fc">
+    <p>Set $\mu \in \R^N$ and $\Sigma \in \R^{N \times N}$ <span class="b">symmetric, positive <span class="r">semi</span>-definite</span> matrix of rank $r$.</p>
+    <p>Let $\Sigma^{+}$ be its pseudo-inverse and $|\Sigma|_{+}$ denote the pseudo-determinant.</p>
+    <div class="block"><div class="bt">Definition (Generalized Gaussian distribution)</div>
+      <div class="bb">
+        <p>The Gaussian distribution is:</p>
+        \begin{equation}
+          \Normal{z; \mu, \Sigma} \eqdef
+          \begin{cases}
+            \frac{\exp\left(-\frac{1}{2} (z - \mu)^T \Sigma^{+} (z - \mu)\right)}{\sqrt{(2\pi)^r|\Sigma|_{+}}} & \text{if } \red{z \in \mu + \mathrm{Im}{\Sigma}} \\
+            0 & \text{otherwise}
+          \end{cases}
+        \end{equation}
+        <p>defined w.r.t to the Hausdorff measure on $\mu + \mathrm{Im}{\Sigma}$.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================= MLPs -->
+<section class="slide section"><div class="sec-wrap"><div class="sec-title">Multi Layer Perceptrons (MLPs)</div><div class="sec-bar"><div></div></div></div></section>
+
+<section class="slide"><h2 class="ft">Analytical solutions for MLPs</h2>
+  <div class="fc">
+    <div class="block"><div class="bt">Multi Layer Perceptron (MLP)</div>
+      <div class="bb">
+        <p>Let $\Rc_\Phi =\{\Phi_\theta, \theta \in \Theta\}$ denote the range of a neural network.</p>
+        <p>For an MLP, <span class="b">universal approximation theorem</span> states:</p>
+        \[
+            \Rc_\Phi \approx \Mc \eqdef \{\phi \ \mathrm{\ continuous\ from\ } \R^N \to \R^N\}
+        \]
+      </div>
+    </div>
+    <div class="block thm" data-on="2-"><div class="bt">Theorem (MLP &amp; MMSE estimator)</div>
+      <div class="bb">
+        <p>Set</p>
+        \begin{equation}
+        \xmmse(y) \eqdef  \phi^\star(By) \quad \mbox{with} \quad \phi^\star \eqdef \argmin_{\phi \in \Mc} \frac{1}{D} \sum_{d=1}^D \E\left(\|\phi(B\yb_d) - x_d\|^2\right).
+        \end{equation}
+        <p>Then $\ldots$</p>
+        <div data-on="3-">\begin{equation*}
+            \blue{\xmmse(y) = \sum_{d=1}^D x_d \cdot w_d} \quad \text{where} \quad \red{w_d \eqdef \Normal{By; BA x_d, \sigma^2 BB^T} /\, Z(y)}
+        \end{equation*}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide"><h2 class="ft">Analytical solutions for MLPs</h2>
+  <div class="fc">
+    <div class="block"><div class="bt">Some remarks for MLPs</div>
+      <div class="bb">
+        $$
+        w_d \propto \exp\left( - \frac{\|By - BA x_d\|_{BB^T}^2}{2\sigma^2}\right)
+        $$
+        <ul>
+          <li>Weights  $\propto \exp\left(-\frac{1}{2\sigma^2}\|\Pi_{\mathrm{Im}(B)} (y-Ax)\|^2 \right)$</li>
+          <li><span class="r">$B=A^+$ or $A^T$ is most natural</span>: $\|A(x-\bar x) + \Pi_{\mathrm{ker}(A)^\perp} e \|$</li>
+          <li data-on="2-">$\displaystyle \lim_{\sigma\to 0^+} \xmmse(y)$ is <span class="b">$x\in \Dc$ with smallest $\|\Pi_{\mathrm{Im}(B)} (y-Ax)\|$</span>.</li>
+          <li data-on="2-">$\xmmse(y)\in \mathrm{Conv(\Dc)}$</li>
+          <li data-on="2-">Moderate $\sigma$ $\Rightarrow$ analytical formula <span class="r">copy-pastes dataset elements</span></li>
+          <li data-on="3-">The MMSE (MLP) <span class="b">memorizes the dataset!</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="block" data-on="4-"><div class="bt">Is this formula valid?</div>
+      <ul>
+        <li>Used heavily in influential papers <sup class="fm">5</sup>…</li>
+        <li>We <span class="r">could not reproduce this behavior</span> with neural networks</li>
+      </ul>
+    </div>
+  </div>
+  <div class="fns">
+    <div><sup class="fm">5</sup><em class="ul">Vastola</em> <span class="b">Generalization through variance: how noise shapes inductive biases in diffusion models </span>, ICLR 2025</div>
+  </div>
+</section>
+
+<!-- ======================================================================= Deep CNNs -->
+<section class="slide section"><div class="sec-wrap"><div class="sec-title">Deep Convolutional Neural Networks (CNNs)</div><div class="sec-bar"><div></div></div></div></section>
+
+<section class="slide"><h2 class="ft">MMSE &amp; CNN models</h2>
+  <div class="fc">
+    <div>
+      <p style="margin:0">For deep CNNs, we have</p>
+      \[
+          \Rc_\Phi \approx \Mc_{\Tc} \eqdef \left\{ \phi\in \Cc(\R^N,\R^N)  \text{ translation-equivariant} \right\}
+      \]
+      <p>That is $\phi(T_g x) = T_g \phi(x), \quad \forall T_g$ circular translation</p>
+    </div>
+    <div data-on="2-">
+      <div class="block"><div class="bt">Theorem</div>
+        <div class="bb">
+          <p style="margin:0">Set</p>
+          \[
+          \xtrans(y) = \phi^\star(By) \quad \text{with} \quad \blue{\phi^\star \eqdef \argmin_{\red{\phi \in \Mc_{\Tc}}} \frac{1}{D} \sum_{d=1}^D \E\left(\|\phi(B\yb_d) - x_d\|^2\right).}
+          \]
+          \begin{equation*}
+              \xtrans(y) = \sum_{x \in \Dc, \red{g \in \T}} \red{T_g x} \cdot w_g(x \vert y) \quad \text{with} \quad w_g(x \vert y) = \frac{\Normal{T_g^{-1} By; B A x, \sigma^2 BB^T}}{Z(y)}
+          \end{equation*}
+        </div>
+      </div>
+      <div class="center b it">We average on the group-augmented dataset $\Tc\Dc$!</div>
+    </div>
+  </div>
+</section>
+
+<!-- Untitled frame "Deconvolution (uselessness of B)" + "Inpainting (augmentation vs equivariance)".
+     It overflows in beamer (top-aligned) and \huge leaks into the right minipage, so everything is
+     placed at the positions measured on the PDF render (page 47). -->
+<section class="slide">
+  <div class="ab bf" style="left:100px; top:5px">Deconvolution (uselessness of $B$)</div>
+  <div class="ab b it" style="left:100px; width:1080px; text-align:center; top:83px">Any invertible convolution $B$ yields same result</div>
+
+  <div class="vl" style="left:94px; top:273px">Agnostic</div>
+  <div class="irow" style="left:135px; top:178px; gap:10.8px"><img class="px" src="assets/img/deconv/y_0000.png" alt=""><img class="px" src="assets/img/deconv/y_0001.png" alt=""><img class="px" src="assets/img/deconv/y_0002.png" alt=""><img class="px" src="assets/img/deconv/y_0003.png" alt=""></div>
+  <div class="vl" style="left:88px; top:377px">$B=\Id$</div>
+  <div class="irow" style="left:130px; top:279px; gap:10.8px"><img class="px" src="assets/img/deconv/x_0000.png" alt=""><img class="px" src="assets/img/deconv/x_0001.png" alt=""><img class="px" src="assets/img/deconv/x_0002.png" alt=""><img class="px" src="assets/img/deconv/x_0003.png" alt=""></div>
+
+  <div class="ab" style="left:604px; top:218px; font-size:49px; line-height:1">$\mathbf{\Leftrightarrow}$</div>
+
+  <div class="vl" style="left:671px; top:274px">Aware</div>
+  <div class="irow" style="left:713px; top:178px; gap:16.1px"><img class="px" src="assets/img/deconv/By_0000.png" alt=""><img class="px" src="assets/img/deconv/By_0001.png" alt=""><img class="px" src="assets/img/deconv/By_0002.png" alt=""><img class="px" src="assets/img/deconv/By_0003.png" alt=""></div>
+  <div class="vl" style="left:669px; top:382px">$B=A^+$</div>
+  <div class="irow" style="left:716px; top:283px; gap:16.1px"><img class="px" src="assets/img/deconv/x_0000.png" alt=""><img class="px" src="assets/img/deconv/x_0001.png" alt=""><img class="px" src="assets/img/deconv/x_0002.png" alt=""><img class="px" src="assets/img/deconv/x_0003.png" alt=""></div>
+
+  <div data-on="2-">
+    <div class="ab bf" style="left:100px; top:442px">Inpainting (augmentation vs equivariance)</div>
+    <div class="ab" style="left:100px; width:1080px; text-align:center; top:514px">$\displaystyle \xtrans(y)\approx \argmin_{x\in \Dc} \|A(x-y)\| \quad \text{for } B=A^+, \sigma \approx 0$</div>
+    <div class="vl" style="left:246px; top:874px; font-size:var(--fs)">Inpainting</div>
+    <div class="ab hdr" style="left:345px; top:579px"><span>$x$</span><span>$y$</span><span>$\hat{x}_{MMSE}$</span><span>$\hat{x}_{\mathcal{T}}$</span><span>$\hat{x}^{aug}_{MMSE}$</span></div>
+    <div class="irow w140" style="left:345px; top:629px"><img class="px" src="assets/img/translation/x.png" alt=""><img class="px" src="assets/img/translation/y_inp.png" alt=""><img class="px" src="assets/img/translation/x_mmse_inp.png" alt=""><img class="px" src="assets/img/translation/x_mmse_equiv_inp.png" alt=""><img class="px" src="assets/img/translation/x_mmse_aug_inp.png" alt=""></div>
+    <div class="irow w140" style="left:345px; top:783px"><img class="px" src="assets/img/translation/x_g.png" alt=""><img class="px" src="assets/img/translation/y_g_inp.png" alt=""><img class="px" src="assets/img/translation/x_g_mmse_inp.png" alt=""><img class="px" src="assets/img/translation/x_g_mmse_equiv_inp.png" alt=""><img class="px" src="assets/img/translation/x_g_mmse_aug_inp.png" alt=""></div>
+  </div>
+</section>
+
+<section class="slide"><h2 class="ft">Analytical formula VS CNN</h2>
+  <div class="fc">
+    <div class="center">We <span class="r">do not</span> experience a good match between the formula and a trained CNN!</div>
+    <div class="block" data-on="2-" style="margin-top:28px"><div class="bt">Fitting vs generalization</div>
+      <div class="bb">
+        <p style="margin:0">The network is trained with a density:</p>
+        $$
+        p_y = \frac{1}{D} \sum_{x\in \Dc} \Nc(Ax, \sigma^2 \Id_M) = G_\sigma \star p_{A\Dc}
+        $$
+        <p class="tight">For <span class="r">small $\sigma$</span>, <span class="b">high-dimensional $x$</span>, <span class="g">$G_\sigma \star p_{A\Dc}$ is a poor approximation of $G_\sigma \star p_{A\xb}$</span>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="fc">
+    <video src="assets/video/quantization_1d_2d.mp4" poster="assets/img/quantization_1d_2d_poster.png" style="width:1080px; height:615px" muted playsinline preload="auto"></video>
+    <div data-on="2-" style="margin-top:6px">
+      <p><span class="r">Curse of dimensionality</span> $W(\mu_D, \mu) = O(D^{-1/\blue{N}})$.</p>
+      <p>Without <span class="b">stronger inductive bias</span>, <span class="r">no chance to generalize in high dimension!</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================= CNNs -->
+<section class="slide section"><div class="sec-wrap"><div class="sec-title">Convolutional Neural Networks (CNNs)</div><div class="sec-bar"><div></div></div></div></section>
+
+<section class="slide"><h2 class="ft">CNN models</h2>
+  <div class="fc">
+    <div class="anchor">
+      <div class="ovl" style="left:800px; top:291px"><img src="assets/img/inpaint/reseau_galere2.png" style="height:300px" alt=""></div>
+    </div>
+    <div class="block"><div class="bt">Locality &amp; equivariance</div>
+      <div class="bb">
+        <p style="margin:0">For regular CNNs, $\Phi_\theta$ has a <span class="b">finite receptive field</span> $\omega$, with $|\omega|=P$.</p>
+        \[
+            \Rc_\Phi \approx \Mc_{loc,\Tc} \eqdef \left\{ \phi \circ B: \phi_n = f \circ \Pi_n \, , \, f : \R^P \! \to \! \R \text{ is continuous} \right\}
+        \]
+        <p>where $\Pi_n x \eqdef x[\omega_n]$ is a patch-extractor of $\omega_n=\omega \mathrm{\ shifted\ by\ } n$.</p>
+        <p>In words: <span class="r">value of pixel $n$ only depends on $By[\omega_n]$</span>.</p>
+      </div>
+    </div>
+    <div class="block" data-on="2-"><div class="bt">Theorem</div>
+      <div class="bb">
+        <p>Suppose $Q_{n} = \Pi_n B \in \R^{P \times M}$ have <span class="b">constant rank</span> $r>0$ <sup class="fm">6</sup>.</p>
+        <p style="margin:0">At any pixel $n'\in \llbracket 1, N \rrbracket$:</p>
+        \begin{align*}
+            \hat x_{n'}(y) &= \sum_{x \in \Dc} \sum_{n = 1}^{N} x_n \cdot w_{n', n}(x \vert y) \\
+            w_{n', n}(x \vert y) &= \frac{\Normal{(By)[\omega_{n'}]; (BAx)[\omega_n], \sigma^2 Q_n Q_n^T}}{Z_{n'}(y)}.
+        \end{align*}
+      </div>
+    </div>
+  </div>
+  <div class="fns">
+    <div><sup class="fm">6</sup>Formula gets awful otherwise with stratification</div>
+  </div>
+</section>
+
+<section class="slide plain white">
+  <video class="fullvideo" src="assets/video/lemmse_deconv.mp4" poster="assets/img/lemmse_deconv_poster.png" muted playsinline preload="auto"></video>
+</section>
+
+<section class="slide">
+  <div class="fc">
+    <div class="block"><div class="bt">The case of denoising ($A=B=\Id$)</div>
+      <div class="bb">
+        <p style="margin:0">The weights become <sup class="fm">7</sup></p>
+        \[
+            w_{n', n} (x \vert y) = \exp \left( -\norm{y[\omega_{n'}] - x[\omega_n]}^2 / (2 \sigma ^2) \right) / Z_{n'}(y),
+        \]
+        <ul>
+          <li>$\sigma \! \to \! \infty$: average of all pixels in the dataset.</li>
+          <li>$\sigma \! \to \! 0$: central pixel of dataset patch closest to $y[\omega_{n'}]$.</li>
+          <li><span class="r">Denoised images are patchworks of images in training database!</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fig"><img src="assets/img/puzzle3.jpeg" style="height:300px" alt="">
+      <div class="cap">CNNs are cubist artists! (Here, Picasso)</div></div>
+  </div>
+  <div class="fns">
+    <div><sup class="fm">7</sup><em class="ul">Ganguli &amp; Kamb</em> <span class="b">An analytic theory of creativity in CNN diffusion models </span>, ICML 2025</div>
+  </div>
+</section>
+
+<section class="slide"><h2 class="ft">CNN make patchworks of training images</h2>
+  <div class="fc">
+    <div class="fig">
+      <div class="row"><img src="assets/img/patchwork_1.png" style="width:486px" alt=""><img src="assets/img/patchwork_2.png" style="width:486px" alt=""></div>
+      <div class="cap">Pixels corresponding to more than 50% of the mass</div></div>
+  </div>
+</section>
+
+<section class="slide"><h2 class="ft">On the role of the pre-inverse $B$</h2>
+  <div class="fc">
+    <div>
+      <p style="margin:0">Let $\red{Q_n = \Pi_n B}\in \R^{P\times N}$.</p>
+      $$
+      \Delta_{n',n}(\bar x, x) \!\eqdef\! (B A \bar x) [\omega_{n'}] \!-\! (B A x) [\omega_n]
+      $$
+      <p style="margin:0">the weights write:</p>
+      $$
+      w_{n', n}(x \vert y) \!\propto\! \exp\left( - \frac{\eta^2}{2\sigma^2}\right) \quad \mbox{with} \quad \eta \eqdef \norm{\red{Q_n^+} \Delta_{n',n}(\bar x, x) + \red{Q_n^+ Q_{n'}} e}.
+      $$
+    </div>
+    <div class="block"><div class="bt">The action of $B$:</div>
+      <ul>
+        <li>$\red{Q_n^+} \blue{\Delta_{n',n}(\bar x, x)}$: <span class="g">discriminate similar/dissimilar</span> patches</li>
+        <li>$\red{Q_n^+ Q_{n'}} \blue{e}$: <span class="g">noise amplification/reduction</span></li>
+      </ul>
+    </div>
+    <div class="fig"><img src="assets/img/discrimination.png" style="width:972px" alt=""></div>
+  </div>
+</section>
+
+<!-- ======================================================================= Theory VS practice -->
+<section class="slide section"><div class="sec-wrap"><div class="sec-title">Theory VS practice</div><div class="sec-bar"><div></div></div></div></section>
+
+<section class="slide"><h2 class="ft">A good match!</h2>
+  <div class="fc">
+    <div class="fig">
+      <img data-only="1" src="assets/img/theory_practice_1.png" style="width:1080px" alt="">
+      <img data-only="2" src="assets/img/theory_practice_2.png" style="width:1080px" alt="">
+      <img data-only="3" src="assets/img/theory_practice_3.png" style="width:1080px" alt="">
+      <div class="cap">CNN vs analytical for $|\omega|=5\times 5$ and $N=32\times 32 \times 3$.</div></div>
+  </div>
+</section>
+
+<section class="slide"><h2 class="ft">A good match!</h2>
+  <div class="fc">
+    <div class="fig">
+      <img data-only="1" src="assets/img/theory_practice_4.png" style="width:918px" alt="">
+      <img data-only="2" src="assets/img/theory_practice_5.png" style="width:918px" alt="">
+      <img data-only="3" src="assets/img/theory_practice_6.png" style="width:918px" alt="">
+      <div class="cap">CNN vs analytical for $|\omega|=11\times 11$ and $N=64\times 64 \times 3$.</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="fc">
+    <div class="fig"><img src="assets/img/psnr_theory_practice.png" style="width:1080px" alt="">
+      <div class="cap">Theory vs practice</div></div>
+    <div class="block" style="margin-top:0"><div class="bt">Experimental comparisons</div>
+      <ul>
+        <li>$&lt;1\%$ relative error, irrespective of noise level, inverse problem</li>
+        <li>Closer match for large noise levels</li>
+        <li>Better generalization capability for CNNs than analytical formula</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide"><h2 class="ft">The limit of the theory</h2>
+  <div class="fc">
+    <div class="fig"><img src="assets/img/match_vs_py.png" style="width:864px" alt="">
+      <div class="cap">Match analytical/CNN w.r.t. sample density</div></div>
+    <div class="center" style="margin-top:30px">
+      <p style="margin:0">We capture (no official taxonomy):</p>
+      <ul style="text-align:left">
+        <li>The <span class="g">interpolation regime</span></li>
+        <li>The <span class="g">local generalization regime</span></li>
+      </ul>
+      <p data-on="2-">We do not capture the <span class="r">full generalization regime</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================= Towards a recovery theory -->
+<section class="slide section"><div class="sec-wrap"><div class="sec-title">Towards a recovery theory</div><div class="sec-bar"><div></div></div></div></section>
+
+<section class="slide"><h2 class="ft">MMSE and sparsity</h2>
+  <div class="fc">
+    <div>
+      <p style="margin:0">Remember that $\mmse(y) = \sum_{d=1}^D x_d w_d$ with $\Dc=\{x_1, \hdots x_D\}$</p>
+      $$
+       w_d \propto \exp\left(- \frac{r_d^2}{2\sigma^2} \right) \quad \mbox{and} \quad r_d = \|Ax_d -y\|
+      $$
+    </div>
+    <div class="block" data-on="2-"><div class="bt">The general intuition</div>
+      <div class="bb">
+        <p>Assume $r_1\leq r_2 \leq \hdots \leq r_D$. Weights $w_d$ are <span class="r">very sparse</span>!</p>
+        <div class="scal"><span>$w_1\geq w_2 \geq \hdots \geq w_D \stackrel{\textrm{divide\ by\ } w_1}{\Longleftrightarrow}$</span>
+          <span class="r big1">$1$</span>
+          <span>$\geq$</span> <span style="font-size:60%">$\exp\left(-\frac{r_2^2-r_1^2}{2\sigma^2}\right)$</span>
+          <span>$\geq$</span> <span style="font-size:30%">$\exp\left(-\frac{r_3^2-r_1^2}{2\sigma^2}\right)$</span>
+          <span>$\geq$</span> <span style="font-size:10%">$\exp\left(-\frac{r_4^2-r_1^2}{2\sigma^2}\right)$</span>
+          <span>$\geq$</span></div>
+        <p class="b">If $r_d^2-r_1^2\gtrsim \sigma^2$, the contribution of $x_d$ is negligible</p>
+        <p>Typically $\|x_d - x_{d'}\|\gg 1$ is since we are in high dimension</p>
+        <p style="margin:0">Then we expect $\|A(x_d - x_{d'})\|\gg 1$ as well</p>
+      </div>
+    </div>
+    <div class="center b it" data-on="3-">We can make this idea precise…</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="fc">
+    <p>Let $\bar x \in \R^N$ and set <span class="b">$\displaystyle \alpha(\bar x) \eqdef \inf_{x\in \Dc} \frac{\|A(x-\bar x)\|}{\|x-\bar x\|}$</span>.</p>
+    <p>$\alpha(\bar x) \approx $  restricted injectivity constant (can be nonzero even for $\Dc$ manifold)</p>
+    <div class="block" style="margin-top:0"><div class="bt">Theorem (to appear)</div>
+      <div class="bb">
+        <p style="margin:0">Assume $D\geq 3$, <span class="r">$\|e\|\leq \varepsilon$</span> and set <span class="g">$\displaystyle r_* \eqdef \min_{x\in \Dc} \|A(x-\bar x)\|$</span></p>
+        \[
+         \text{Then} \quad   \|\xmmse(y) - \bar x\| \leq \frac{1}{\alpha(\bar x)} \left(\underbrace{\green{r_*}}_{\green{best}} + \underbrace{\red{2\varepsilon}}_{\red{variance}} + \underbrace{\blue{\sigma\sqrt{2\ln(D)}}}_{\blue{bias}} \right).
+        \]
+      </div>
+    </div>
+    <div class="block" data-on="2-"><div class="bt">Interpretation</div>
+      <ul>
+        <li>$\green{r_*}$: distance database-signal in measurement space</li>
+        <li>$\red{2\varepsilon}$: <i>variance</i>, effect of noise</li>
+        <li>$\blue{\sigma\sqrt{2\ln(D)}}$: <i>ridiculous bias</i>, effect of points beyond $r_1$
+          <div class="center">$D=10^6 \leadsto \blue{5\sigma}$ $\quad$ and $\quad$ $D=10^{24} \leadsto \blue{10\sigma}$</div></li>
+      </ul>
+    </div>
+    <div class="center b" data-on="3-">Currently extending to local CNNs</div>
+  </div>
+</section>
+
+<!-- ======================================================================= Blind -->
+<section class="slide section"><div class="sec-wrap"><div class="sec-title">Blind inverse problems &amp; DeepBlur</div><div class="sec-bar"><div></div></div></div></section>
+
+<section class="slide"><h2 class="ft">Extension to blind inverse problems</h2>
+  <div class="fc">
+    <div class="block"><div class="bt">The framework</div>
+      <div class="bb">
+        <p style="margin:0">Assume</p>
+        $$
+        y = \bar A \bar x + e
+        $$
+        <p style="margin:0">both <span class="r">$\bar A$ and $\bar x$ unknown</span></p>
+      </div>
+    </div>
+    <div class="block" data-on="2-"><div class="bt">Training</div>
+      <div class="bb">
+        <p style="margin:0">Given $\mathcal{A}= \{A_1, \hdots, A_P\}$ and $\mathcal{D}= \{x_1, \hdots, x_D\}$, construct</p>
+        $$
+        \yb = \Ab \xb + \eb \quad \mbox{with} \quad \Ab \sim p_{\Ac}, \xb \sim p_{\Dc}
+        $$
+        <p style="margin:0">Then for an MLP:</p>
+        $$
+        \Ammse(y) \propto \sum_{A\in \Ac, x\in \Dc} A \exp\left(- \frac{\|Ax - y\|^2}{2\sigma^2}\right)
+        $$
+        <div class="center r">Now extending the recovery theory to this setting</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide"><h2 class="ft">Example with blind deblurring</h2>
+  <div class="fc">
+    <div class="anchor">
+      <div class="ovl" style="left:749px; top:-12px"><img src="assets/img/deepinv.png" style="height:80px" alt=""></div>
+    </div>
+    <div class="block"><div class="bt">Diffraction blurs: Fresnel approximation</div>
+      <div class="bb" style="padding-top:20px">
+        <p style="margin:0">The 3D PSF is given by the <span class="b">pupil function $p$</span>:</p>
+        $$
+        k(x,y,z) = \left| \int \blue{p(w_1,w_2)}\cdot \exp(2i\pi(w_1x + w_2y)) \cdot  \exp(2i\pi z \cdot d(w_1,w_2))  dw_1dw_2 \right|^2
+        $$
+        <p data-on="2-" style="margin:0">Approximate the pupil with Zernike polynomials: <span class="b">$p \simeq \exp\left(2 i \sum_{n=1}^N \gamma_p Z_p\right)$</span>.</p>
+      </div>
+    </div>
+    <div class="fig zern">
+      <div data-on="2-" style="width:594px; flex:none"><img src="assets/img/zernike_polynomials.png" style="width:594px" alt=""></div>
+      <div data-on="3-" style="width:432px; flex:none; margin-left:31px; margin-top:91px"><img src="assets/img/PSF_3.png" style="width:129.6px" alt=""> <img src="assets/img/PSF_4.png" style="width:129.6px" alt=""> <img src="assets/img/PSF_5.png" style="width:129.6px" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide"><h2 class="ft">Example with blind deblurring: DeepBlur</h2>
+  <div class="fc">
+    <div class="fig"><img src="assets/img/deepblur_sylvain.png" style="width:1080px" alt="">
+      <div class="cap">Comparing an induced PSF with an SLM to the DeepBlur result</div></div>
+  </div>
+</section>
+
+<section class="slide"><h2 class="ft">Take Home</h2>
+  <div class="fc">
+    <ul class="th">
+      <li><span class="b">Analytical formula</span> for constrained MMSE</li>
+      <li>Good match with CNNs in the <span class="b">“local generalization”</span> regime</li>
+      <li>Theory helps understanding <span class="r">many non intuitive facts</span>
+        <ul>
+          <li>Large datasets are better (more spread $p_y$)</li>
+          <li>Physics aware not always better</li>
+          <li>Augmentation $\neq$ equivariance</li>
+        </ul></li>
+      <li>Towards a <span class="b">reliable recovery theory</span>?</li>
+      <li>AI can be reliable, not a black-box with <span class="r">intuition, reasoning, tests</span></li>
+    </ul>
+    <div class="fig subf">
+      <figure><img src="assets/img/hai.png" style="height:300px" alt=""><figcaption><b>(a)</b> M.H. Nguyen</figcaption></figure>
+      <figure><img src="assets/img/pauwels.png" style="height:300px" alt=""><figcaption><b>(b)</b> E. Pauwels</figcaption></figure>
+      <figure><img src="assets/img/bao_do.jpg" style="height:300px" alt=""><figcaption><b>(c)</b> Q.B. Do</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

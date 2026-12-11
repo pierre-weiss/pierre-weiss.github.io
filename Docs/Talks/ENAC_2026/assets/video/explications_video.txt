@@ -1,0 +1,146 @@
+CBI : zoom arrière de l'atome à l'aéroport (vidéo de 1:09, script code/illustration_script/cbi_zoom.py)
+=====================================================================================================
+
+Liste plan par plan. Les temps sont ceux de la vidéo. À chaque plan, la caméra
+marque une pause, puis recule (« zoom ») jusqu'au plan suivant.
+La barre d'échelle est en bas à gauche. La largeur indiquée est celle de l'image.
+
+
+1. LE CHROMOPHORE                                   0:00-0:04   largeur 2,6 nm, barre 5 Å
+   - Au centre : la molécule qui émet la lumière (le chromophore de la GFP), atome par atome.
+     Carbone gris, azote bleu, oxygène rouge, hydrogène blanc.
+     À gauche, un cycle phénol (avec son OH) ; à droite, un cycle imidazolinone.
+   - Bandes vertes à gauche et à droite : la paroi de la GFP, coupée (voir plan 2).
+     Perles vert foncé en haut et en bas : l'hélice qui porte le chromophore.
+   - 0:00-0:01 : une onde bleue arrive (photon d'environ 488 nm) et elle est absorbée (halo vert).
+   - 0:02 : une onde verte, plus étirée, repart (photon d'environ 510 nm). C'est la fluorescence.
+   Durée réelle : l'absorption prend environ 10^-15 s ; l'émission a lieu environ 3 ns plus tard.
+
+2. LA GFP DANS LE CONDENSAT                         0:06-0:08   largeur 18 nm, barre 2 nm
+   - La capsule verte, c'est la GFP coupée dans le sens de la longueur.
+     Paroi : le tonneau de 11 brins β (2,4 nm x 4,2 nm). Vert pâle : la surface de la coupe.
+     Chaîne vert foncé : l'hélice centrale. Au milieu : le chromophore.
+     Le tonneau tient le chromophore rigide et à l'abri de l'eau : c'est ce qui le rend fluorescent.
+   - La chaîne lavande accrochée sous la GFP est la protéine désordonnée à laquelle on a fusionné
+     la GFP. C'est ainsi qu'on rend un condensat visible au microscope : on marque l'une de ses
+     protéines.
+   - Autour : d'autres protéines désordonnées (chaînes lavande) et quelques protéines repliées
+     (formes bleues et sable), toutes agitées en permanence. Entre elles, de l'eau.
+   - Le fond beige : on est à l'intérieur d'un condensat (voir plans 3 et 4).
+
+3. LE BORD DU CONDENSAT, DES RIBOSOMES              0:11-0:15   largeur 320 nm, barre 50 nm
+   - En haut, sur fond beige : le condensat. Il est fait surtout de protéines désordonnées (lavande)
+     et d'ARN (orange), avec quelques protéines repliées. La GFP n'est plus qu'un petit point vert,
+     juste au-dessus du bord.
+   - En bas, sur fond bleu pâle : le cytoplasme, surtout des protéines repliées (bleu, sable).
+   - Entre les deux, il n'y a pas de membrane : seuls la composition et la couleur du fond changent.
+   - Dans le cytoplasme, le filament rouge horizontal est un ARN messager. Ses rayures montrent
+     qu'il glisse.
+   - Six ribosomes sont enfilés dessus (violet foncé : grande sous-unité, rose : petite).
+     Cet ensemble s'appelle un polysome.
+   - Les chaînes vertes sous les ribosomes sont les protéines en cours de fabrication : elles s'allongent.
+   - Les molécules occupent environ un tiers de la surface, et le reste est de l'eau. C'est la
+     proportion réelle : les macromolécules occupent 20 à 30 % du volume d'une cellule.
+   Durée réelle : environ 5 acides aminés ajoutés par seconde.
+   Pendant le zoom (0:15-0:17), d'autres ribosomes apparaissent dans le cytoplasme. Puis les
+   molécules deviennent trop petites et se fondent en teintes unies.
+
+4. LES CONDENSATS                                   0:17-0:21   largeur 4 µm, barre 500 nm
+   - Les gouttes beige sont des condensats (des gouttelettes sans membrane, riches en protéines
+     désordonnées et en ARN). Elles baignent dans le cytoplasme, en bleu pâle. La grosse goutte du
+     centre est celle où on était.
+   - Les points violets sont les ribosomes : ils remplissent le cytoplasme mais n'entrent pas dans
+     les condensats. En cryo-tomographie, les condensats apparaissent d'ailleurs souvent comme des
+     zones sans ribosomes. La rangée de points sous la grosse goutte est le polysome du plan 3.
+   - 0:18-0:21 : trois fusions. Deux gouttes se touchent puis s'arrondissent en une plus grosse,
+     comme des gouttes d'huile : les condensats se comportent comme des liquides.
+   - Les petits cercles colorés en haut sont des vésicules de la cellule qui entrent dans le champ.
+   Durée réelle : une fusion prend de l'ordre de la seconde.
+   Pendant le zoom (0:21-0:23), les ribosomes deviennent trop petits et disparaissent.
+
+5. LA CELLULE                                       0:23-0:26   largeur 22 µm, barre 2 µm
+   - Contour doré : la membrane plasmique.
+   - Grand disque bleu : le noyau. Son contour pointillé est l'enveloppe nucléaire avec ses pores.
+     Les taches bleues sont la chromatine (l'ADN). La tache bleu-violet foncé est le nucléole,
+     qui est lui-même un condensat.
+   - Bâtonnets orange striés : les mitochondries (les stries sont leurs crêtes).
+   - Traits lavande autour du noyau : le réticulum endoplasmique.
+   - Arcs jaunes empilés : l'appareil de Golgi.
+   - Point bleu d'où partent des rayons fins : le centrosome et les microtubules.
+   - Petits cercles roses, lavande et menthe : des vésicules.
+   - Cercles beige : les condensats du plan 4.
+   C'est l'échelle des images de cellules au microscope (tomocube).
+
+6. DIVISION ET MIGRATION                            0:27-0:32   largeur 55 µm, barre 10 µm
+   - Les cellules sont simplifiées : noyau, nucléole et mitochondries. Les voisines se déplacent
+     lentement : elles migrent.
+   - La cellule centrale se divise :
+       0:27-0:29  elle s'arrondit, le noyau disparaît, et les chromosomes (bâtonnets bleu foncé)
+                  s'alignent au centre (métaphase) ;
+       0:29-0:30  les deux moitiés de chaque chromosome partent vers les deux pôles (anaphase) ;
+       0:30-0:32  la cellule s'étrangle en deux (cytokinèse) et deux noyaux se reforment. Les
+                  mitochondries se répartissent entre les deux cellules filles.
+   Durée réelle : une mitose dure de 30 min à 1 h (quelques minutes dans l'embryon précoce de
+   la drosophile).
+
+7. L'EMBRYON DE DROSOPHILE, EN COUPE                0:35-0:38   largeur 700 µm, barre 100 µm
+   - Ces cellules étaient dans un œuf de drosophile (environ 0,5 mm), vu en coupe dans le sens
+     de la longueur. Il est posé sur une pomme (en rouge, en bas).
+   - Les enveloppes :
+       - le chorion, la coquille externe ;
+       - ses deux appendices dorsaux, des filaments respiratoires (en haut à gauche) ;
+       - puis la membrane vitelline.
+   - L'anneau de cellules allongées est l'épithélium (le blastoderme), une seule couche de cellules.
+   - En bas, sur la face ventrale, de 0:35 à 0:38 : les cellules s'enfoncent et forment le sillon
+     ventral. C'est le début de la gastrulation : le futur mésoderme (les futurs muscles) passe à
+     l'intérieur.
+   Durée réelle : le sillon se forme en 15 à 20 min, environ 3 h après la ponte.
+   Pendant le zoom (0:38-0:41), la coupe laisse place à l'œuf vu de l'extérieur.
+
+8. LA PONTE                                         0:41-0:44   largeur 8 mm, barre 1 mm
+   - Sur la peau de la pomme : des œufs blancs, chacun avec ses deux filaments.
+   - 0:41-0:43 : une drosophile (yeux rouges, abdomen rayé, ailes transparentes) pond un nouvel œuf.
+   - À droite, une larve blanche et segmentée rampe : elle est sortie d'un œuf.
+   Durée réelle : l'œuf éclot en environ 1 jour ; il faut environ 10 jours de l'œuf à l'adulte
+   (à 25 °C).
+   Pendant le zoom (0:44-0:49), la mouche s'envole (0:47) et on découvre la pomme entière dans
+   l'herbe.
+
+9. L'ÉTOURNEAU                                      0:49-0:53   largeur 0,8 m, barre 10 cm
+   - Une pomme dans l'herbe.
+   - Un étourneau (noir moucheté de blanc, bec jaune) arrive par la gauche et gobe la mouche en
+     vol (0:50). Puis il remonte.
+   Pendant le zoom (0:53-0:57), l'étourneau rejoint la nuée et on découvre le pommier.
+
+10. LA NUÉE                                         0:57-1:02   largeur 80 m, barre 10 m
+   - En bas : le pommier, tout petit.
+   - Une nuée de 2600 étourneaux, simulée. Chaque oiseau ne regarde que ses 7 plus proches voisins :
+     il s'écarte de ceux qui sont trop près, s'aligne sur eux et se rapproche du groupe.
+     C'est la règle mesurée sur de vrais étourneaux (Ballerini et al., PNAS 2008).
+     La forme de la nuée et ses vagues de densité naissent de ces seules règles locales.
+   Les oiseaux volent en temps réel, entre 7 et 12 m/s.
+   Pendant le zoom (1:02-1:03), la piste, la tour de contrôle et l'aérogare apparaissent.
+
+11. L'AVION                                         1:03-1:09   largeur 400 m, barre 50 m
+   - À droite : la piste (avec ses pointillés), la tour de contrôle et l'aérogare.
+   - Un avion de ligne en approche finale arrive par la gauche : pente de 3°, train sorti, 60 m/s.
+   - 1:05-1:06 : il traverse la nuée. Les oiseaux s'écartent devant lui, puis la nuée se reforme
+     derrière, et l'avion continue vers la piste.
+   Lien avec l'ENAC : le péril aviaire, c'est-à-dire les collisions avec les oiseaux, surtout
+   au décollage et à l'atterrissage.
+   Temps réel.
+
+
+LIBERTÉS PRISES (si un biologiste pose la question)
+---------------------------------------------------
+- Tout est dessiné en coupe 2D, dans le style de David Goodsell ; en réalité les molécules sont en 3D.
+- Le temps n'est pas à l'échelle. Il est énormément ralenti au début (le photon), accéléré au milieu
+  (des molécules à l'embryon), et à peu près réel à la fin (les oiseaux, l'avion).
+- La cellule des plans 5 et 6 est une cellule « générique », du type cellule en culture (comme en
+  tomocube), et pas une cellule d'embryon de drosophile. Dans l'œuf, l'intérieur est en réalité du
+  vitellus, pas des cellules qui migrent.
+- La coupe de l'épithélium compte 190 cellules ; l'embryon en a environ 6000 au total.
+- Une drosophile qui pond sur un fruit mûr, c'est plutôt D. suzukii ; D. melanogaster préfère les
+  fruits abîmés.
+- Les nuées d'étourneaux (le soir, au-dessus des dortoirs) ne chassent pas. Une vraie nuée compte
+  de quelques milliers à des centaines de milliers d'oiseaux.
